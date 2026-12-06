@@ -3,667 +3,796 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CYBER_BREACH v3.0 // TARGET: LINETH</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        cyber: {
-                            bg: '#040508',
-                            card: '#0a0d14',
-                            accent: '#ff2a75',
-                            green: '#00ff66',
-                            cyan: '#00f5d4',
-                            purple: '#a855f7',
-                            yellow: '#fbbf24',
-                            red: '#ff0055'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
+    <title>SECURITY PROTOCOL: LINETH-ETH-V3</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&display=swap');
+        :root {
+            --bg-color: #050508;
+            --primary: #00ffcc;
+            --secondary: #ff0055;
+            --accent: #ffe600;
+            --panel-bg: rgba(10, 15, 25, 0.85);
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
 
         body {
-            background-color: #040508;
-            color: #00ff66;
-            font-family: 'Fira Code', monospace;
+            background-color: var(--bg-color);
+            color: var(--primary);
+            font-family: var(--font-mono);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
             overflow-x: hidden;
-            user-select: none;
+            position: relative;
         }
 
-        /* Canvas Overlay */
-        #cyber-canvas {
+        /* Matrix Canvas Background */
+        #matrixCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
+        /* Top HUD Bar */
+        .hud-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            border-bottom: 1px solid var(--primary);
+            padding: 8px 15px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            z-index: 100;
+            box-shadow: 0 0 10px rgba(0,255,204,0.2);
+        }
+
+        .hud-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--primary);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.8); }
+        }
+
+        /* Main Glass Panel Container */
+        .app-container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 550px;
+            background: var(--panel-bg);
+            border: 1px solid var(--primary);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 0 35px rgba(0, 255, 204, 0.15), inset 0 0 15px rgba(0, 255, 204, 0.05);
+            backdrop-filter: blur(10px);
+            margin: 60px 0 20px 0;
+            transition: all 0.3s ease;
+        }
+
+        .app-container.alert-mode {
+            border-color: var(--secondary);
+            box-shadow: 0 0 45px rgba(255, 0, 85, 0.4);
+            animation: shake 0.4s ease-in-out infinite alternate;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            100% { transform: translate(-1px, -2px) rotate(-0.5deg); }
+        }
+
+        /* Stages Management */
+        .stage {
+            display: none;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .stage.active {
+            display: flex;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px dashed var(--primary);
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        p, .terminal-text {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #b3c5d7;
+        }
+
+        .highlight {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .cyber-btn {
+            background: rgba(0, 255, 204, 0.1);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 12px 20px;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cyber-btn:hover, .cyber-btn:active {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        .cyber-btn.alert {
+            border-color: var(--secondary);
+            color: var(--secondary);
+            background: rgba(255, 0, 85, 0.1);
+        }
+
+        .cyber-btn.alert:hover, .cyber-btn.alert:active {
+            background: var(--secondary);
+            color: #fff;
+            box-shadow: 0 0 15px var(--secondary);
+        }
+
+        /* Thermal Scanner Hold Button */
+        .hold-btn {
+            height: 120px;
+            border: 2px dashed var(--primary);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            background: rgba(0,0,0,0.4);
+        }
+
+        .hold-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(to top, var(--primary), var(--accent));
+            opacity: 0.4;
+            transition: height 0.1s linear;
+        }
+
+        /* CAPTCHA Grid */
+        .captcha-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .captcha-card {
+            border: 1px solid #334455;
+            padding: 15px;
+            border-radius: 8px;
+            background: rgba(0,0,0,0.3);
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+        }
+
+        .captcha-card.selected {
+            border-color: var(--accent);
+            background: rgba(255, 230, 0, 0.15);
+            box-shadow: 0 0 10px rgba(255, 230, 0, 0.3);
+        }
+
+        /* Decryption Log Items */
+        .log-box {
+            background: rgba(0,0,0,0.5);
+            border-left: 3px solid var(--primary);
+            padding: 10px;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .log-box:hover {
+            background: rgba(0,255,204,0.05);
+        }
+
+        .log-content {
+            display: none;
+            margin-top: 5px;
+            color: var(--accent);
+            font-size: 0.85rem;
+        }
+
+        /* Destruct Countdown */
+        .timer-display {
+            font-size: 3.5rem;
+            text-align: center;
+            color: var(--secondary);
+            font-weight: bold;
+            text-shadow: 0 0 20px var(--secondary);
+            margin: 15px 0;
+        }
+
+        /* Question Step Buttons */
+        .question-box {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+            position: relative;
+            min-height: 180px;
+        }
+
+        #btnNo {
+            position: absolute;
+            transition: all 0.15s ease;
+            z-index: 50;
+        }
+
+        /* Certificate Screen */
+        .certificate-panel {
+            background: #fff;
+            color: #111;
+            padding: 20px;
+            border-radius: 8px;
+            border: 3px double #000;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.8);
+        }
+
+        .certificate-header {
+            text-align: center;
+            border-bottom: 2px solid #111;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .certificate-header h3 {
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            color: #000;
+        }
+
+        .stamp-mark {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            border: 3px solid #ff0055;
+            color: #ff0055;
+            padding: 5px 10px;
+            font-weight: bold;
+            transform: rotate(12deg);
+            border-radius: 5px;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            box-shadow: 0 0 5px rgba(255, 0, 85, 0.4);
+            animation: stampIn 0.5s ease-out;
+        }
+
+        @keyframes stampIn {
+            0% { transform: scale(3) rotate(0deg); opacity: 0; }
+            100% { transform: scale(1) rotate(12deg); opacity: 1; }
+        }
+
+        .clause-list {
+            margin: 15px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.75rem;
+        }
+
+        .clause-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .clause-item input {
+            accent-color: var(--secondary);
+        }
+
+        .slider-container {
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .slider-container label {
+            font-size: 0.8rem;
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .slider-container input {
+            width: 100%;
+            accent-color: var(--secondary);
+        }
+
+        .love-val {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #ff0055;
+        }
+
+        canvas#confettiCanvas {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
             pointer-events: none;
-            z-index: 0;
-            opacity: 0.35;
+            z-index: 999;
         }
-
-        /* Visual Effects */
-        .glow-green { box-shadow: 0 0 25px rgba(0, 255, 102, 0.25), inset 0 0 15px rgba(0, 255, 102, 0.05); }
-        .glow-pink { box-shadow: 0 0 30px rgba(255, 42, 117, 0.35), inset 0 0 20px rgba(255, 42, 117, 0.1); }
-        .glow-cyan { box-shadow: 0 0 25px rgba(0, 245, 212, 0.25); }
-
-        .glitch-title {
-            text-shadow: 3px 0 #ff2a75, -3px 0 #00f5d4;
-            animation: glitch-anim 2s infinite alternate;
-        }
-
-        @keyframes glitch-anim {
-            0% { text-shadow: 2px 0 #ff2a75, -2px 0 #00f5d4; }
-            50% { text-shadow: -2px 0 #ff2a75, 2px 0 #00f5d4; }
-            100% { text-shadow: 2px -1px #ff2a75, -2px 1px #00f5d4; }
-        }
-
-        .screen-shake {
-            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
-        }
-        @keyframes shake {
-            10%, 90% { transform: translate3d(-3px, 0, 0); }
-            20%, 80% { transform: translate3d(6px, 0, 0); }
-            30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
-            40%, 60% { transform: translate3d(8px, 0, 0); }
-        }
-
-        .btn-no {
-            transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            touch-action: none;
-        }
-
-        /* Scanline Overlay Effect */
-        .scanlines {
-            background: linear-gradient(
-                to bottom,
-                rgba(255,255,255,0),
-                rgba(255,255,255,0) 50%,
-                rgba(0, 0, 0, 0.3) 50%,
-                rgba(0, 0, 0, 0.3)
-            );
-            background-size: 100% 4px;
-        }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #050508; }
-        ::-webkit-scrollbar-thumb { background: #00ff66; rounded: 3px; }
     </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-3 sm:p-6 relative scanlines">
+<body>
 
-    <!-- MATRIX & PARTICLE CANVAS -->
-    <canvas id="cyber-canvas"></canvas>
+    <canvas id="matrixCanvas"></canvas>
+    <canvas id="confettiCanvas"></canvas>
 
-    <!-- MAIN HACKER HUD & CONTAINER -->
-    <main class="w-full max-w-2xl z-10 my-auto">
+    <!-- Top HUD Bar -->
+    <div class="hud-bar">
+        <div class="hud-item">
+            <div class="status-dot"></div>
+            <span>SYS: ONLINE</span>
+        </div>
+        <div class="hud-item">
+            <span>ALTITUD: <span style="color: var(--accent);">MINION (<1.55m)</span></span>
+        </div>
+        <div class="hud-item">
+            <span>TARGET: <span style="color: var(--primary);">LINETH</span></span>
+        </div>
+    </div>
 
-        <!-- TOP STATUS / BIO-HUD BAR -->
-        <div class="bg-black/90 border border-cyber-green/50 rounded-t-xl p-3 flex flex-wrap items-center justify-between text-xs font-mono gap-2 shadow-lg">
-            <div class="flex items-center space-x-2">
-                <span class="w-3 h-3 rounded-full bg-cyber-red animate-ping"></span>
-                <span class="text-cyber-green font-bold">CYBER_KERNEL_OS v4.2</span>
+    <!-- Main Dynamic Application Container -->
+    <div class="app-container" id="appContainer">
+
+        <!-- STAGE 1: MATRIX & BYPASS -->
+        <div class="stage active" id="stage1">
+            <h2><span style="color:var(--primary)">[01]</span> TERMINAL INICIAL</h2>
+            <div class="terminal-text" id="typewriterText">
+                Cargando módulos de ciberseguridad...<br>
+                Analizando sujeto: <span class="highlight">Lineth</span>...<br>
+                Advertencia: Detección de estatura reducida (Sub-1.55m).<br>
+                Protocolo "Yo hago lo que mi nena diga" listo para ejecución.
             </div>
+            <button class="cyber-btn" onclick="goToStage(2)">
+                <span>⚡ INICIAR BYPASS DE SEGURIDAD</span>
+            </button>
+        </div>
+
+        <!-- STAGE 2: THERMAL SCANNER HOLD -->
+        <div class="stage" id="stage2">
+            <h2><span style="color:var(--primary)">[02]</span> ESCÁNER BIOMÉTRICO</h2>
+            <p>Mantén presionado el sensor térmico durante 3 segundos para autenticar tu nivel de ternura y estatura.</p>
             
-            <div class="flex items-center gap-4 text-[11px]">
-                <div class="flex items-center gap-1 text-cyber-cyan">
-                    <i class="fa-solid fa-heart-pulse animate-pulse text-cyber-accent"></i>
-                    <span>BPM: <strong id="hud-bpm">98</strong></span>
-                </div>
-                <div class="flex items-center gap-1 text-cyber-yellow">
-                    <i class="fa-solid fa-microchip"></i>
-                    <span>CPU: <strong id="hud-cpu">42%</strong></span>
-                </div>
-                <div class="flex items-center gap-1 text-cyber-green">
-                    <i class="fa-solid fa-clock"></i>
-                    <span id="system-time">00:00:00</span>
-                </div>
+            <div class="hold-btn" id="holdBtn">
+                <div class="hold-progress" id="holdProgress"></div>
+                <span style="font-size:2rem; z-index:2;">👆</span>
+                <span style="z-index:2; font-size:0.8rem;" id="holdText">MANTÉN PRESIONADO AQUÍ</span>
             </div>
         </div>
 
-        <!-- STAGE 1: SYSTEM BIOS & OVERRIDE LAUNCHER -->
-        <div id="stage-1" class="bg-cyber-card border-x border-b border-cyber-green/40 rounded-b-xl p-5 sm:p-7 shadow-2xl glow-green space-y-5">
-            <div class="border-b border-cyber-green/30 pb-3 flex justify-between items-start">
-                <div>
-                    <h1 class="text-lg sm:text-2xl font-bold text-cyber-green glitch-title flex items-center gap-2">
-                        <i class="fa-solid fa-shield-halved"></i> SYSTEM_INITIALIZATION
-                    </h1>
-                    <p class="text-xs text-gray-400 mt-1">Target Identity: <span class="text-white font-bold">LINETH</span> | Agent: <span class="text-cyber-cyan font-bold">SEBAS</span></p>
+        <!-- STAGE 3: ANTI-CHAPARRA CAPTCHA -->
+        <div class="stage" id="stage3">
+            <h2><span style="color:var(--primary)">[03]</span> CAPTCHA DE SEGURIDAD</h2>
+            <p>Selecciona los 3 atributos correctos que caracterizan a <span class="highlight">Lineth</span> para avanzar:</p>
+
+            <div class="captcha-grid">
+                <div class="captcha-card" onclick="toggleCaptcha(this, true)">📏 Chaparrita Consentida</div>
+                <div class="captcha-card" onclick="toggleCaptcha(this, false)">🏀 Jugadora Profesional de NBA</div>
+                <div class="captcha-card" onclick="toggleCaptcha(this, true)">👑 Patrona Absoluta (Manda Sebas)</div>
+                <div class="captcha-card" onclick="toggleCaptcha(this, true)">👑 Creadora de Berrinches</div>
+            </div>
+
+            <button class="cyber-btn" onclick="validateCaptcha()">
+                <span>VERIFICAR CREDENCIALES</span>
+            </button>
+        </div>
+
+        <!-- STAGE 4: DECRYPT CONFIDENTIAL LOGS -->
+        <div class="stage" id="stage4">
+            <h2><span style="color:var(--primary)">[04]</span> REGISTROS DESENCRIPTADOS</h2>
+            <p>Toca cada registro encriptado para desbloquear la memoria del servidor de Sebas:</p>
+
+            <div class="log-box" onclick="toggleLog('log1')">
+                🔒 LOG_01: Registro de Altitud Estándar
+                <div class="log-content" id="log1">-> Confirmado: Mides poquito pero mandas un buen. 💖</div>
+            </div>
+
+            <div class="log-box" onclick="toggleLog('log2')">
+                🔒 LOG_02: Directiva Primaria del Sistema
+                <div class="log-content" id="log2">-> Regla Suprema: Sebas hace absolutamente todo lo que su nena le diga.</div>
+            </div>
+
+            <div class="log-box" onclick="toggleLog('log3')">
+                🔒 LOG_03: Análisis de Sonrisas
+                <div class="log-content" id="log3">-> Error Fatal: Tu sonrisa hackeó todo el sistema de Sebas.</div>
+            </div>
+
+            <button class="cyber-btn" id="btnToStage5" style="display:none; margin-top:10px;" onclick="goToStage(5)">
+                <span>DESBLOQUEAR SIGUIENTE NIVEL 🔓</span>
+            </button>
+        </div>
+
+        <!-- STAGE 5: RED ALERT COUNTDOWN -->
+        <div class="stage" id="stage5">
+            <h2 style="color:var(--secondary)">⚠️ ALERTA ROJA: AMENAZA DETECTADA</h2>
+            <p style="color:#ff88a5">¡El servidor entrará en colapso por exceso de ternura si no desactivas la bomba!</p>
+
+            <div class="timer-display" id="timerDisplay">10</div>
+
+            <button class="cyber-btn alert" onclick="defuseSystem()">
+                <span>🚨 DESARMAR SISTEMA DE EMERGENCIAL</span>
+            </button>
+        </div>
+
+        <!-- STAGE 6: THE ULTIMATE QUESTION & EVASIVE BUTTON -->
+        <div class="stage" id="stage6">
+            <h2><span style="color:var(--accent)">[06]</span> PROTOCOLO PRINCIPAL</h2>
+            <p style="text-align:center; font-size:1.05rem; color:#fff;" id="questionText">
+                Bueno Lineth, después de pasar todos los filtros informáticos de Sebas...<br><br>
+                <span class="highlight" style="font-size:1.2rem;">¿Quieres ser oficialmente mi novia? ❤️</span>
+            </p>
+
+            <div class="question-box" style="margin-top:20px;">
+                <button class="cyber-btn" style="width:100%; font-size:1.1rem;" onclick="acceptProposal()">
+                    <span>¡SÍ, ACEPTO OBLIGADAMENTE! ❤️</span>
+                </button>
+
+                <button class="cyber-btn alert" id="btnNo" onmouseover="evadeButton()" onclick="evadeButton()">
+                    <span>NO 🙈</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- STAGE 7: OFFICIAL CERTIFICATE & WHATSAPP REPORT -->
+        <div class="stage" id="stage7">
+            <div class="certificate-panel" id="certificate">
+                <div class="stamp-mark">APROBADO SHA-256</div>
+                <div class="certificate-header">
+                    <h3>CONTRATO CIBERNÉTICO DE NOVIOS</h3>
+                    <p style="font-size:0.65rem; color:#666;">EMITIDO POR: SEBAS | PARA: LINETH</p>
                 </div>
-                <span class="text-[10px] bg-cyber-red/20 text-cyber-red px-2 py-1 rounded border border-cyber-red/40 font-bold uppercase animate-pulse">Threat: High</span>
-            </div>
 
-            <!-- Terminal Output Box -->
-            <div id="term-logs" class="p-4 bg-black/95 border border-cyber-green/30 rounded-lg text-xs font-mono h-52 overflow-y-auto space-y-2 text-gray-300 shadow-inner">
-                <p class="text-cyber-green">[BOOT] Cargando módulos de seguridad y compatibilidad emocional...</p>
-            </div>
+                <p style="font-size:0.75rem; color:#333; margin-bottom:10px;">
+                    Por medio del presente documento informático, se certifica que <b>Lineth</b> ha aceptado ser la novia oficial de <b>Sebas</b> bajo las siguientes directivas:
+                </p>
 
-            <!-- Action Area -->
-            <div class="space-y-3 pt-2">
-                <label class="block text-xs text-cyber-cyan font-mono">
-                    [REQUIRED] Introduce el comando maestro o pulsa el botón de anulación:
-                </label>
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <div class="relative w-full">
-                        <span class="absolute left-3 top-2.5 text-cyber-green text-xs font-bold">></span>
-                        <input type="text" id="cmd-input" placeholder="Escribe 'sudo start-love' o 'patrona'" class="w-full bg-black border border-cyber-green/50 rounded-lg pl-7 pr-3 py-2 text-xs font-mono text-cyber-green focus:outline-none focus:border-cyber-cyan focus:ring-1 focus:ring-cyber-cyan">
+                <div class="clause-list">
+                    <div class="clause-item">
+                        <input type="checkbox" checked disabled>
+                        <span>Sebas obedecerá el comando "hacer lo que la nena diga".</span>
                     </div>
-                    <button id="btn-override" class="bg-gradient-to-r from-cyber-green/20 to-cyber-cyan/20 hover:from-cyber-green hover:to-cyber-cyan hover:text-black text-cyber-green border border-cyber-green font-bold px-5 py-2.5 rounded-lg text-xs transition-all flex items-center justify-center gap-2 shrink-0">
-                        <i class="fa-solid fa-bolt"></i> BYPASS FIREWALL
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- STAGE 2: FIREWALL SECURITY & HEART DECRYPTION MINIGAME -->
-        <div id="stage-2" class="hidden bg-cyber-card border border-cyber-cyan/50 rounded-xl p-5 sm:p-7 shadow-2xl glow-cyan space-y-6">
-            <div class="flex justify-between items-center border-b border-cyber-cyan/30 pb-3">
-                <span class="text-xs text-cyber-cyan font-bold"><i class="fa-solid fa-lock text-cyber-yellow"></i> STEP 2 // SECURITY_AUTHENTICATION</span>
-                <span id="quiz-badge" class="text-[10px] bg-cyber-yellow/20 text-cyber-yellow px-2 py-0.5 rounded border border-cyber-yellow/40 font-mono">AUTORIDAD_REQUERIDA</span>
-            </div>
-
-            <!-- PART A: QUIZ DE AUTORIDAD -->
-            <div id="quiz-container" class="space-y-4">
-                <div class="bg-black/80 p-4 rounded-lg border border-gray-800 space-y-2">
-                    <p class="text-xs text-cyber-yellow font-bold">[DESAFÍO DE SEGURIDAD #1]</p>
-                    <h3 class="text-sm sm:text-base font-bold text-white">¿Quién posee los derechos de Administrador Root en la relación?</h3>
+                    <div class="clause-item">
+                        <input type="checkbox" checked disabled>
+                        <span>Suministro ilimitado de mimos, besos y taquitos.</span>
+                    </div>
+                    <div class="clause-item">
+                        <input type="checkbox" checked disabled>
+                        <span>Tolerancia cero a estar enojados por más de 5 minutos.</span>
+                    </div>
                 </div>
 
-                <div class="space-y-3">
-                    <button id="quiz-wrong" class="w-full p-3.5 bg-red-950/20 hover:bg-red-950/40 border border-red-800/50 rounded-xl text-left text-xs sm:text-sm text-gray-300 flex items-center justify-between transition-all group">
-                        <span>A) Sebas (El que supuestamente manda)</span>
-                        <i class="fa-solid fa-circle-xmark text-cyber-red opacity-0 group-hover:opacity-100"></i>
-                    </button>
-                    
-                    <button id="quiz-correct" class="w-full p-3.5 bg-cyber-green/10 hover:bg-cyber-green/20 border border-cyber-green/50 rounded-xl text-left text-xs sm:text-sm text-cyber-green font-bold flex items-center justify-between transition-all group">
-                        <span>B) Lineth (Yo hago absolutamente lo que mi nena diga 🫡)</span>
-                        <i class="fa-solid fa-circle-check text-cyber-green opacity-0 group-hover:opacity-100"></i>
-                    </button>
-                </div>
-                <div id="quiz-alert" class="hidden p-3 bg-cyber-red/20 border border-cyber-red text-cyber-red rounded-lg text-xs font-mono"></div>
-            </div>
-
-            <!-- PART B: DESENCRIPTADOR DE NODOS INTERACTIVO -->
-            <div id="minigame-container" class="hidden space-y-4 pt-2">
-                <div class="bg-black/80 p-3.5 rounded-lg border border-cyber-cyan/40">
-                    <p class="text-xs text-cyber-cyan font-bold">[DESAFÍO #2 - DESENCRIPTACIÓN DE NODOS]</p>
-                    <p class="text-xs text-gray-300 mt-1">Haz clic en los 3 Nodos del Corazón para desbloquear la pregunta final:</p>
+                <div class="slider-container">
+                    <label style="color:#000;">Nivel de amor registrado:</label>
+                    <input type="range" min="100" max="1000" value="1000" id="loveSlider" oninput="updateLoveVal(this.value)">
+                    <div class="love-val"><span id="loveVal">1000</span>% DE POTENCIA</div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-3">
-                    <button class="node-btn p-4 bg-gray-900/80 hover:bg-cyber-purple/20 border border-gray-700 hover:border-cyber-purple rounded-xl flex flex-col items-center justify-center gap-2 text-xs transition-all" data-node="1">
-                        <i class="fa-solid fa-lock text-cyber-yellow text-lg"></i>
-                        <span>Nodo Alpha</span>
-                    </button>
-                    <button class="node-btn p-4 bg-gray-900/80 hover:bg-cyber-purple/20 border border-gray-700 hover:border-cyber-purple rounded-xl flex flex-col items-center justify-center gap-2 text-xs transition-all" data-node="2">
-                        <i class="fa-solid fa-lock text-cyber-yellow text-lg"></i>
-                        <span>Nodo Beta</span>
-                    </button>
-                    <button class="node-btn p-4 bg-gray-900/80 hover:bg-cyber-purple/20 border border-gray-700 hover:border-cyber-purple rounded-xl flex flex-col items-center justify-center gap-2 text-xs transition-all" data-node="3">
-                        <i class="fa-solid fa-lock text-cyber-yellow text-lg"></i>
-                        <span>Nodo Gamma</span>
-                    </button>
-                </div>
-                <div class="w-full bg-black rounded-full h-2.5 overflow-hidden border border-gray-800">
-                    <div id="node-progress" class="bg-gradient-to-r from-cyber-cyan to-cyber-green h-full w-0 transition-all duration-300"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- STAGE 3: THE ULTIMATE PROPOSAL & EVASIVE 'NO' BUTTON -->
-        <div id="stage-3" class="hidden bg-cyber-card border border-cyber-accent/70 rounded-xl p-5 sm:p-8 shadow-2xl glow-pink text-center space-y-6 relative overflow-hidden">
-            
-            <div class="inline-block p-4 rounded-full bg-cyber-accent/10 border border-cyber-accent/50 text-cyber-accent text-4xl animate-bounce">
-                <i class="fa-solid fa-heart"></i>
-            </div>
-
-            <div class="space-y-1">
-                <span class="text-xs font-mono text-cyber-accent bg-cyber-accent/10 px-3 py-1 rounded-full border border-cyber-accent/30 font-bold uppercase">
-                    [ROOT_ACCESS_GRANTED // SECURITY_BREACH]
-                </span>
-                <h2 class="text-2xl sm:text-4xl font-black text-white mt-3">
-                    Lineth... ❤️
-                </h2>
-            </div>
-
-            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed font-mono">
-                Ya hackeaste el sistema, confirmamos que eres la patrona y que Sebas obedece absolutamente todo lo que digas.
-            </p>
-
-            <div class="p-5 bg-black/90 rounded-2xl border border-cyber-accent/50 space-y-2 shadow-inner">
-                <p class="text-xs text-cyber-cyan font-mono">// DEFINITIVE_QUESTION_PROTOCOL:</p>
-                <h1 class="text-xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyber-accent via-pink-400 to-cyber-cyan">
-                    ¿Quieres ser oficialmente mi novia?
-                </h1>
-            </div>
-
-            <p id="dodge-hint" class="text-xs font-mono text-cyber-yellow min-h-[20px] transition-all">
-                (Elige con cuidado, el cortafuegos está observando tus movimientos...)
-            </p>
-
-            <!-- Buttons Area -->
-            <div id="button-area" class="relative min-h-[120px] flex items-center justify-center gap-4 pt-2">
-                <!-- YES BUTTON -->
-                <button id="btn-yes" class="px-8 py-4 bg-gradient-to-r from-cyber-accent to-pink-600 hover:opacity-90 text-white font-black text-base sm:text-xl rounded-2xl shadow-xl glow-pink active:scale-95 transition-all z-20 flex items-center gap-3">
-                    <i class="fa-solid fa-heart-circle-check"></i> SÍ, ACEPTO ❤️
-                </button>
-
-                <!-- EVASIVE NO BUTTON -->
-                <button id="btn-no" class="btn-no px-6 py-4 bg-gray-900 hover:bg-gray-800 text-cyber-red font-bold text-sm rounded-2xl border border-cyber-red/50 z-10 shadow-md">
-                    NO / ACCESS DENIED 🚫
-                </button>
-            </div>
-        </div>
-
-        <!-- STAGE 4: GRAND FINALE COMMAND CENTER & CERTIFICATE -->
-        <div id="stage-4" class="hidden bg-cyber-card border border-cyber-green rounded-xl p-5 sm:p-8 shadow-2xl glow-green text-center space-y-6">
-            <div class="inline-block p-4 rounded-full bg-cyber-green/10 border border-cyber-green/50 text-cyber-green text-5xl animate-pulse">
-                <i class="fa-solid fa-crown"></i>
-            </div>
-
-            <div>
-                <span class="text-xs font-mono text-cyber-green bg-cyber-green/10 px-3 py-1 rounded-full border border-cyber-green/30 font-bold uppercase">
-                    STATUS: OFFICIALLY IN A RELATIONSHIP
-                </span>
-                <h2 class="text-2xl sm:text-4xl font-black text-white mt-3">
-                    ¡ACCESO TOTAL CONCEDIDO! 🥰
-                </h2>
-                <p class="text-xs sm:text-sm text-gray-300 mt-1">
-                    Felicidades Lineth, te has adueñado oficialmente de Sebas.
+                <p style="font-size:0.65rem; text-align:center; color:#555; margin-top:10px;">
+                    FIRMA DIGITAL VERIFICADA: SEBAS & LINETH ❤️
                 </p>
             </div>
 
-            <!-- DIGITAL ENCRYPTED CONTRACT -->
-            <div id="contract-card" class="bg-black/90 rounded-2xl p-5 font-mono text-xs text-left border border-cyber-green/50 space-y-4 shadow-2xl">
-                <div class="text-cyber-green font-bold border-b border-cyber-green/30 pb-3 flex justify-between items-center text-xs sm:text-sm">
-                    <span><i class="fa-solid fa-file-contract"></i> CONTRATO DIGITAL DE NOVIOS (SHA-256)</span>
-                    <span class="text-cyber-cyan">VALIDATED ✓</span>
-                </div>
-
-                <ul class="space-y-3 text-gray-300 text-xs sm:text-sm">
-                    <li class="flex items-start gap-2.5">
-                        <i class="fa-solid fa-terminal text-cyber-green mt-1"></i>
-                        <span><strong class="text-white">Cláusula 1 (Autoridad Root):</strong> Sebas ejecutará <code class="text-cyber-yellow bg-black/60 px-1 py-0.5 rounded border border-gray-800">sudo obedecer</code> 24/7 sin opción de rechazo.</span>
-                    </li>
-                    <li class="flex items-start gap-2.5">
-                        <i class="fa-solid fa-utensils text-cyber-cyan mt-1"></i>
-                        <span><strong class="text-white">Cláusula 2 (Compensación):</strong> Taquitos, comida rica, mimos y besos ilimitados garantizados por el Kernel.</span>
-                    </li>
-                    <li class="flex items-start gap-2.5">
-                        <i class="fa-solid fa-ruler-vertical text-cyber-accent mt-1"></i>
-                        <span><strong class="text-white">Cláusula 3 (Estatura):</strong> Cero bromas de altura sin una compensación inmediata de abrazos.</span>
-                    </li>
-                    <li class="flex items-start gap-2.5">
-                        <i class="fa-solid fa-shield-heart text-cyber-yellow mt-1"></i>
-                        <span><strong class="text-white">Cláusula 4 (Resolución de Bugs):</strong> Cualquier desacuerdo o berrinche debe ser resuelto en < 5 minutos con amor.</span>
-                    </li>
-                </ul>
-
-                <div class="pt-3 border-t border-gray-800 text-[10px] sm:text-xs text-gray-400 space-y-1 font-mono">
-                    <div>[TIMESTAMP] <span id="final-timestamp" class="text-cyber-yellow"></span></div>
-                    <div>[HASH ENCRIPTADO] 9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0</div>
-                    <div>[FIRMADO DIGITALMENTE POR] Lineth & Sebastian ❤️</div>
-                </div>
-            </div>
-
-            <!-- ACTION BUTTONS -->
-            <div class="flex flex-col sm:flex-row gap-3">
-                <button id="btn-print" class="w-full bg-gray-900 hover:bg-gray-800 border border-cyber-cyan text-cyber-cyan font-bold py-3 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-all">
-                    <i class="fa-solid fa-download"></i> Guardar / Imprimir Certificado
-                </button>
-                <button id="btn-whatsapp" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-xl shadow-lg text-xs sm:text-sm flex items-center justify-center gap-2 transition-transform active:scale-95">
-                    <i class="fa-brands fa-whatsapp text-lg"></i> Reportar Confirmación a Sebas
-                </button>
-            </div>
+            <button class="cyber-btn" style="background:#25D366; color:#fff; border-color:#25D366; margin-top:15px;" onclick="sendWhatsApp()">
+                <span>📲 NOTIFICAR A SEBAS POR WHATSAPP</span>
+            </button>
         </div>
 
-    </main>
-
-    <!-- CONFETTI CANVAS -->
-    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+    </div>
 
     <script>
-        // WEB AUDIO API SOUND SYNTHESIZER
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        let audioCtx;
+        // Audio Synthesizer (Web Audio API)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
-        function initAudio() {
-            if (!audioCtx) audioCtx = new AudioCtx();
+        function playSound(freq, type, duration) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
         }
 
-        function playBeep(freq = 440, type = 'sine', duration = 0.1, gainVal = 0.1) {
-            try {
-                initAudio();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + duration);
-            } catch(e){}
+        function playBeep() { playSound(800, 'square', 0.08); }
+        function playError() { playSound(150, 'sawtooth', 0.25); }
+        function playSuccess() { 
+            playSound(523.25, 'triangle', 0.1);
+            setTimeout(() => playSound(659.25, 'triangle', 0.1), 100);
+            setTimeout(() => playSound(783.99, 'triangle', 0.2), 200);
         }
 
-        function playAlarm() {
-            playBeep(150, 'sawtooth', 0.25, 0.2);
-            setTimeout(() => playBeep(120, 'sawtooth', 0.25, 0.2), 150);
-        }
-
-        function playTeleport() {
-            try {
-                initAudio();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.15);
-                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.15);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.15);
-            } catch(e){}
-        }
-
-        function playFanfare() {
-            const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99];
-            notes.forEach((note, index) => {
-                setTimeout(() => playBeep(note, 'triangle', 0.25, 0.2), index * 120);
-            });
-        }
-
-        // LIVE SYSTEM CLOCK & MOCK HUD STATS
-        setInterval(() => {
-            const now = new Date();
-            document.getElementById('system-time').textContent = now.toTimeString().split(' ')[0];
-            document.getElementById('hud-bpm').textContent = Math.floor(Math.random() * (115 - 92 + 1)) + 92;
-            document.getElementById('hud-cpu').textContent = Math.floor(Math.random() * (75 - 35 + 1)) + 35 + "%";
-        }, 1000);
-
-        // CANVAS MATRIX & CYBER PARTICLES
-        const canvas = document.getElementById('cyber-canvas');
+        // Matrix Canvas Effect
+        const canvas = document.getElementById('matrixCanvas');
         const ctx = canvas.getContext('2d');
-
         function resizeCanvas() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
         }
-        window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
 
-        const chars = "LINETH01SEBAS10❤️0101";
+        const chars = '01LINETHSEBAS❤️10';
         const fontSize = 14;
-        const columns = Math.floor(canvas.width / fontSize);
+        const columns = Math.floor(window.innerWidth / fontSize);
         const drops = Array(columns).fill(1);
 
-        function drawCyberBackground() {
-            ctx.fillStyle = 'rgba(4, 5, 8, 0.08)';
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(5, 5, 8, 0.1)';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            ctx.fillStyle = '#00ff66';
+            ctx.fillStyle = '#00ffcc';
             ctx.font = fontSize + 'px monospace';
 
             for (let i = 0; i < drops.length; i++) {
                 const text = chars.charAt(Math.floor(Math.random() * chars.length));
                 ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-
                 if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
                     drops[i] = 0;
                 }
                 drops[i]++;
             }
         }
-        setInterval(drawCyberBackground, 40);
+        setInterval(drawMatrix, 33);
 
-        // TERMINAL LOGS INITIALIZATION
-        const logsBox = document.getElementById('term-logs');
-        const diagnosticLogs = [
-            "[INFO] Escaneando sujeto objetivo: 'LINETH'",
-            "[DETECTION] Altitud del objetivo: Sub-1.55m detectada... 📏 (Nivel chaparra confirmed)",
-            "[SENSORS] Medidor de ternura: OVERFLOW 💖",
-            "[SYSTEM] Verificando jerarquía de mando...",
-            "[INFO] Nivel detectado: MÁXIMO (La patrona / Nena manda)",
-            "[READY] Esperando clave de desinhibición de firewall..."
-        ];
-
-        let logIdx = 0;
-        function printLogs() {
-            if (logIdx < diagnosticLogs.length) {
-                const p = document.createElement('p');
-                p.textContent = "> " + diagnosticLogs[logIdx];
-                if (diagnosticLogs[logIdx].includes("DETECTION")) p.className = "text-cyber-yellow font-bold";
-                if (diagnosticLogs[logIdx].includes("SENSORS")) p.className = "text-cyber-accent font-bold";
-                if (diagnosticLogs[logIdx].includes("READY")) p.className = "text-cyber-green font-bold";
-                logsBox.appendChild(p);
-                logsBox.scrollTop = logsBox.scrollHeight;
-                playBeep(800, 'sine', 0.03, 0.03);
-                logIdx++;
-                setTimeout(printLogs, 350);
-            }
-        }
-        printLogs();
-
-        // STAGE 1 LOGIC
-        const btnOverride = document.getElementById('btn-override');
-        const cmdInput = document.getElementById('cmd-input');
-        const stage1 = document.getElementById('stage-1');
-        const stage2 = document.getElementById('stage-2');
-
-        function triggerBypass() {
-            playBeep(900, 'square', 0.15);
-            const p = document.createElement('p');
-            p.textContent = "> [SUCCESS] ¡Firewall anulado! Redirigiendo a verificación de autoridad...";
-            p.className = "text-cyber-cyan font-bold";
-            logsBox.appendChild(p);
-            logsBox.scrollTop = logsBox.scrollHeight;
-
-            setTimeout(() => {
-                stage1.classList.add('hidden');
-                stage2.classList.remove('hidden');
-            }, 650);
+        // Stage Switching Logic
+        function goToStage(stageNum) {
+            playBeep();
+            document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+            document.getElementById('stage' + stageNum).classList.add('active');
+            
+            if (stageNum === 5) startCountdown();
         }
 
-        btnOverride.addEventListener('click', triggerBypass);
-        cmdInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') triggerBypass(); });
+        // Stage 2: Hold Thermal Scanner
+        const holdBtn = document.getElementById('holdBtn');
+        const holdProgress = document.getElementById('holdProgress');
+        const holdText = document.getElementById('holdText');
+        let holdTimer = null;
+        let holdPercent = 0;
 
-        // STAGE 2 LOGIC (QUIZ & MINIGAME)
-        const quizWrong = document.getElementById('quiz-wrong');
-        const quizCorrect = document.getElementById('quiz-correct');
-        const quizAlert = document.getElementById('quiz-alert');
-        const quizContainer = document.getElementById('quiz-container');
-        const minigameContainer = document.getElementById('minigame-container');
-        const stage3 = document.getElementById('stage-3');
+        function startHold(e) {
+            e.preventDefault();
+            holdPercent = 0;
+            holdText.innerText = "ESCANEAR ALINEACIÓN TÉRMICA...";
+            holdTimer = setInterval(() => {
+                holdPercent += 4;
+                holdProgress.style.height = holdPercent + '%';
+                playSound(300 + (holdPercent * 5), 'sine', 0.05);
 
-        quizWrong.addEventListener('click', () => {
-            playAlarm();
-            stage2.classList.add('screen-shake');
-            quizAlert.classList.remove('hidden');
-            quizAlert.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ERROR 403: SYSTEM REJECTS ERROR! Sebas NO manda. Aquí se hace lo que diga Lineth.`;
-            setTimeout(() => stage2.classList.remove('screen-shake'), 400);
-        });
-
-        quizCorrect.addEventListener('click', () => {
-            playBeep(1000, 'sine', 0.2);
-            quizAlert.classList.add('hidden');
-            quizContainer.classList.add('hidden');
-            minigameContainer.classList.remove('hidden');
-            document.getElementById('quiz-badge').textContent = "DESENCRIPTANDO_NODOS";
-        });
-
-        // MINIGAME NODES LOGIC
-        let unlockedNodes = 0;
-        const nodeProgress = document.getElementById('node-progress');
-
-        document.querySelectorAll('.node-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                if (this.classList.contains('unlocked')) return;
-
-                this.classList.add('unlocked', 'bg-cyber-green/20', 'border-cyber-green', 'text-cyber-green');
-                this.querySelector('i').className = "fa-solid fa-lock-open text-cyber-green text-lg animate-bounce";
-                
-                unlockedNodes++;
-                nodeProgress.style.width = (unlockedNodes / 3 * 100) + "%";
-                playBeep(600 + unlockedNodes * 200, 'sine', 0.15);
-
-                if (unlockedNodes === 3) {
-                    setTimeout(() => {
-                        playBeep(1200, 'sine', 0.3);
-                        stage2.classList.add('hidden');
-                        stage3.classList.remove('hidden');
-                    }, 500);
+                if (holdPercent >= 100) {
+                    clearInterval(holdTimer);
+                    playSuccess();
+                    holdText.innerText = "¡AUTENTICACIÓN EXITOSA!";
+                    setTimeout(() => goToStage(3), 600);
                 }
-            });
-        });
+            }, 100);
+        }
 
-        // STAGE 3 LOGIC (EVASIVE BUTTON & HEIGHT ROASTS)
-        const btnNo = document.getElementById('btn-no');
-        const btnYes = document.getElementById('btn-yes');
-        const buttonArea = document.getElementById('button-area');
-        const dodgeHint = document.getElementById('dodge-hint');
+        function endHold() {
+            if (holdPercent < 100) {
+                clearInterval(holdTimer);
+                holdPercent = 0;
+                holdProgress.style.height = '0%';
+                holdText.innerText = "MANTÉN PRESIONADO AQUÍ";
+                playError();
+            }
+        }
 
-        const heightRoasts = [
-            "⚠️ ERROR 404: Botón fuera de tu alcance visual 📏",
-            "⚠️ Póngase de puntitas o consiga un banquito 🪜",
-            "⚠️ Alcance de brazo insuficiente (Modo minion detectado) 🤭",
-            "⚠️ Detectando posible berrinche... Opción NO bloqueada 🚫",
-            "⚠️ Acceso denegado por exceso de ternura"
+        holdBtn.addEventListener('mousedown', startHold);
+        holdBtn.addEventListener('mouseup', endHold);
+        holdBtn.addEventListener('touchstart', startHold);
+        holdBtn.addEventListener('touchend', endHold);
+
+        // Stage 3: CAPTCHA Logic
+        function toggleCaptcha(el, isValid) {
+            playBeep();
+            el.classList.toggle('selected');
+        }
+
+        function validateCaptcha() {
+            const selected = document.querySelectorAll('.captcha-card.selected');
+            if (selected.length === 3) {
+                playSuccess();
+                goToStage(4);
+            } else {
+                playError();
+                const container = document.getElementById('appContainer');
+                container.classList.add('alert-mode');
+                alert("⚠️ ACCESO DENEGADO (CÓDIGO 403)\nDebes seleccionar las 3 opciones correctas de Lineth.");
+                setTimeout(() => container.classList.remove('alert-mode'), 1000);
+            }
+        }
+
+        // Stage 4: Logs Unlocking
+        let unlockedLogs = 0;
+        function toggleLog(id) {
+            playBeep();
+            const target = document.getElementById(id);
+            if (target.style.display !== 'block') {
+                target.style.display = 'block';
+                unlockedLogs++;
+                if (unlockedLogs >= 3) {
+                    document.getElementById('btnToStage5').style.display = 'flex';
+                }
+            }
+        }
+
+        // Stage 5: Emergency Countdown
+        let timeLeft = 10;
+        let timerInterval = null;
+
+        function startCountdown() {
+            document.getElementById('appContainer').classList.add('alert-mode');
+            timeLeft = 10;
+            document.getElementById('timerDisplay').innerText = timeLeft;
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timerDisplay').innerText = timeLeft;
+                playError();
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert("¡DEMASIADO TARDE! Lineth es legalmente la patrona de Sebas automáticamente.");
+                    defuseSystem();
+                }
+            }, 1000);
+        }
+
+        function defuseSystem() {
+            clearInterval(timerInterval);
+            playSuccess();
+            document.getElementById('appContainer').classList.remove('alert-mode');
+            goToStage(6);
+        }
+
+        // Stage 6: Evasive Button Logic
+        const btnNo = document.getElementById('btnNo');
+        let evadeCount = 0;
+        const taunts = [
+            "NO 🙈",
+            "Póngase de puntitas 🪜",
+            "Alerta de chaparra 📏",
+            "ERROR 404: Fuera de alcance 🤭",
+            "¿Acaso no alcanzas? 🪜",
+            "¡Obviamente SÍ! ❤️"
         ];
 
-        let dodgeAttempts = 0;
+        function evadeButton() {
+            evadeCount++;
+            playBeep();
 
-        function dodgeNoButton() {
-            dodgeAttempts++;
-            playTeleport();
-
-            if (dodgeAttempts <= heightRoasts.length) {
-                dodgeHint.textContent = heightRoasts[dodgeAttempts - 1];
+            if (evadeCount < taunts.length) {
+                btnNo.querySelector('span').innerText = taunts[evadeCount];
             }
 
-            if (dodgeAttempts >= 6) {
-                btnNo.textContent = "SÍ, ACEPTO OBLIGADAMENTE ❤️";
-                btnNo.className = "px-8 py-4 bg-gradient-to-r from-cyber-accent to-pink-600 text-white font-black text-base sm:text-xl rounded-2xl shadow-xl glow-pink z-20";
-                btnNo.style.transform = "none";
-                dodgeHint.textContent = "¡Sobrescritura del sistema! Ahora solo puedes decir SÍ 😏";
-                btnNo.removeEventListener('mouseover', dodgeNoButton);
-                btnNo.removeEventListener('touchstart', dodgeNoButton);
-                btnNo.addEventListener('click', acceptProposal);
+            if (evadeCount >= taunts.length - 1) {
+                btnNo.classList.remove('alert');
+                btnNo.onclick = acceptProposal;
+                btnNo.onmouseover = null;
+                btnNo.style.position = 'static';
                 return;
             }
 
-            const areaRect = buttonArea.getBoundingClientRect();
-            const maxX = (areaRect.width / 2) - 60;
-            const maxY = 45;
-
-            const randomX = (Math.random() - 0.5) * maxX * 2;
-            const randomY = (Math.random() - 0.5) * maxY * 2;
-
-            btnNo.style.transform = `translate(${randomX}px, ${randomY}px)`;
+            const x = Math.random() * 200 - 100;
+            const y = Math.random() * 120 - 60;
+            btnNo.style.transform = `translate(${x}px, ${y}px)`;
         }
 
-        btnNo.addEventListener('mouseover', dodgeNoButton);
-        btnNo.addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            dodgeNoButton();
-        });
-
-        // ACCEPT PROPOSAL & FINALE
-        const stage4 = document.getElementById('stage-4');
-
+        // Accept Proposal & Launch Confetti
         function acceptProposal() {
-            playFanfare();
-            stage3.classList.add('hidden');
-            stage4.classList.remove('hidden');
-            document.getElementById('final-timestamp').textContent = new Date().toLocaleString('es-MX');
-            launchCyberConfetti();
+            playSuccess();
+            startConfetti();
+            goToStage(7);
         }
 
-        btnYes.addEventListener('click', acceptProposal);
-
-        // WHATSAPP REPORT BUTTON
-        document.getElementById('btn-whatsapp').addEventListener('click', () => {
-            const msg = encodeURIComponent("¡Acceso Total Concedido! 💚 Oficialmente acepto ser tu novia y la dueña absoluta de tus servidores. (Y recuerda que Sebas hace absolutamente lo que su nena diga) ❤️✨");
-            window.open(`https://wa.me/?text=${msg}`, '_blank');
-        });
-
-        // PRINT / DOWNLOAD CERTIFICATE
-        document.getElementById('btn-print').addEventListener('click', () => {
-            window.print();
-        });
-
-        // CYBER CONFETTI & FIREWORKS ANIMATION
-        const cCanvas = document.getElementById('confetti-canvas');
-        const cCtx = cCanvas.getContext('2d');
-        let particles = [];
-
-        function resizeConfetti() {
-            cCanvas.width = window.innerWidth;
-            cCanvas.height = window.innerHeight;
+        function updateLoveVal(val) {
+            document.getElementById('loveVal').innerText = val;
+            playBeep();
         }
-        window.addEventListener('resize', resizeConfetti);
-        resizeConfetti();
 
-        function launchCyberConfetti() {
-            const colors = ['#00ff66', '#00f5d4', '#ff2a75', '#a855f7', '#fbbf24'];
-            for (let i = 0; i < 250; i++) {
-                particles.push({
-                    x: cCanvas.width / 2,
-                    y: cCanvas.height / 2,
-                    vx: (Math.random() - 0.5) * 18,
-                    vy: (Math.random() - 0.75) * 20,
-                    size: Math.random() * 7 + 4,
-                    color: colors[Math.floor(Math.random() * colors.length)],
-                    rotation: Math.random() * 360,
-                    vRot: (Math.random() - 0.5) * 12,
-                    char: Math.random() > 0.6 ? '❤️' : (Math.random() > 0.5 ? '1' : '0')
+        function sendWhatsApp() {
+            const text = encodeURIComponent("¡Hola Sebas! ❤️ Ya pasé todos tus filtros de ciberseguridad, firmé el contrato y acepto ser tu novia oficialmente. (Y sí, tú haces lo que tu nena te diga 🤭)");
+            window.open(`https://wa.me/?text=${text}`, '_blank');
+        }
+
+        // Lightweight Canvas Confetti Engine
+        function startConfetti() {
+            const confCanvas = document.getElementById('confettiCanvas');
+            const confCtx = confCanvas.getContext('2d');
+            confCanvas.width = window.innerWidth;
+            confCanvas.height = window.innerHeight;
+
+            const particles = Array.from({ length: 100 }, () => ({
+                x: Math.random() * confCanvas.width,
+                y: Math.random() * confCanvas.height - confCanvas.height,
+                size: Math.random() * 8 + 4,
+                color: ['#00ffcc', '#ff0055', '#ffe600', '#ffffff'][Math.floor(Math.random() * 4)],
+                speedY: Math.random() * 3 + 2,
+                speedX: Math.random() * 2 - 1
+            }));
+
+            function animateConfetti() {
+                confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+                particles.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    confCtx.fillStyle = p.color;
+                    confCtx.fillRect(p.x, p.y, p.size, p.size);
+                    if (p.y > confCanvas.height) p.y = -10;
                 });
-            }
-            animateConfetti();
-        }
-
-        function animateConfetti() {
-            cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
-            particles.forEach((p, index) => {
-                p.x += p.vx;
-                p.y += p.vy;
-                p.vy += 0.22;
-                p.rotation += p.vRot;
-
-                cCtx.save();
-                cCtx.translate(p.x, p.y);
-                cCtx.rotate((p.rotation * Math.PI) / 180);
-
-                if (p.char === '❤️') {
-                    cCtx.font = p.size * 2 + 'px serif';
-                    cCtx.fillText('❤️', 0, 0);
-                } else {
-                    cCtx.fillStyle = p.color;
-                    cCtx.font = 'bold ' + (p.size * 1.8) + 'px monospace';
-                    cCtx.fillText(p.char, 0, 0);
-                }
-                cCtx.restore();
-
-                if (p.y > cCanvas.height) particles.splice(index, 1);
-            });
-
-            if (particles.length > 0) {
                 requestAnimationFrame(animateConfetti);
             }
+            animateConfetti();
         }
     </script>
 </body>
